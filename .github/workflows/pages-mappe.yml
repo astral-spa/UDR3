@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths: ["sito-mappe/**", "*.zip", ".github/workflows/pages-mappe.yml"]
-  workflow_dispatch: # per ripubblicare usare «Run workflow», non «Re-run»: un Re-run ricarica un secondo artefatto e deploy-pages fallisce
+  workflow_dispatch: # per ripubblicare: «Run workflow» (va bene anche «Re-run»: ogni tentativo ha il suo artefatto)
 
 permissions:
   contents: read
@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,8 +35,21 @@ jobs:
           mkdir -p _site
           cp sito-mappe/index.html _site/index.html
       - uses: actions/configure-pages@v5
+      # un artefatto per tentativo: con «Re-run» deploy-pages non trova più artefatti con lo stesso nome
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+          name: github-pages-${{ github.run_attempt }}
+      # a volte GitHub non trova subito l'artefatto appena caricato: si riprova dopo una breve attesa
       - id: deployment
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      - if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - id: deployment2
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
