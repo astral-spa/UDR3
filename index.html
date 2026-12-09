@@ -1170,15 +1170,21 @@ function departuresAt(stopIdx, day) {
 function arriviLive(stopIdx) {
   if (!rtLive()) return [];
   const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
-  const out = [];
+  const out = [], visti = new Set();
   stopUse[stopIdx].forEach(({ l, t, i }) => {
+    // solo i quadri in servizio oggi: la stessa corsa compare nei quadri di più calendari (es. feriale e sabato)
+    if (!activeOn(t.svc, state.day)) return;
     t.corse.forEach(c => {
       if (c.o[i] == null) return;
+      // una sola riga per corsa e orario, anche se la corsa sta in più quadri
+      const chiave = rtKey(c) + "|" + c.o[i];
+      if (visti.has(chiave)) return;
       const r = rtOf(rtKey(c)), nr = rtNextRow(c);
       if (nr == null || nr > i) return;  // non in viaggio, o fermata già passata
       let ultima = -1; for (let k = c.o.length - 1; k >= 0; k--) if (c.o[k] != null) { ultima = k; break; }
       const prev = Math.round(c.o[i] + (r.ritardo || 0) / 60);
       if (prev < nowMin - 10) return;  // arrivo previsto da più di 10 minuti: dato non aggiornato, non si mostra
+      visti.add(chiave);
       out.push({ l, titolo: t.titolo, r, m: c.o[i], prev, capolinea: ultima === i });
     });
   });
