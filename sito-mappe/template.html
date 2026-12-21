@@ -910,10 +910,148 @@ details.zone .dd small { color: var(--muted); margin-left: auto; font-variant-nu
   header.top .controls .riga { justify-content: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---------- versione per cellulari ----------
+   Una vista alla volta (Linee, Mappa, Orari), scelta dalla barra in basso. Le tre viste stanno nella stessa cella della
+   griglia: quelle non scelte sono solo invisibili, così la mappa ha sempre le sue misure e si centra anche da nascosta.
+   La stessa condizione è in MOB nello script; "screen" esclude la stampa, che resta quella di sempre. */
+:root:not(.mob) .solo-mob { display: none !important; }
+@media screen and (max-width: 760px), screen and (max-height: 500px) and (pointer: coarse) {
+  html, body { height: 100%; overflow: hidden; }
+  body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+  button, a, label, summary { touch-action: manipulation; }
+  .app { height: 100vh; height: 100dvh; max-width: none; padding: 0; gap: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+  main { display: contents; }
+
+  /* testata compatta: titolo e logo su una riga, giorno su quella sotto */
+  header.top { grid-area: 1 / 1; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; border-bottom-width: 2px;
+    padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left)); }
+  header.top h1 { grid-area: 1 / 1; font-size: 1.45rem; }
+  header.top h1 small { font-size: .78rem; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header.top .logo { grid-area: 1 / 2; }
+  header.top .logo img { height: 34px; }
+  header.top .controls { grid-area: 2 / 1 / 3 / 3; justify-self: stretch; flex-direction: row-reverse; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 8px; }
+  header.top .controls .riga { flex-wrap: nowrap; gap: 8px; min-width: 0; }
+  .controls label { font-size: 0; gap: 0; }
+  .controls input[type=date] { font-size: 16px; height: 38px; }
+  .daytag { font-size: .88rem; padding: 4px 8px; line-height: 1.1; }
+  .ia { flex: none; max-width: 4.5em; line-height: 1.15; text-align: right; }
+
+  /* le tre viste */
+  aside.index, .mapbox, #pannello { grid-area: 2 / 1; min-height: 0; visibility: hidden; }
+  body[data-vista="linee"] aside.index, body[data-vista="mappa"] .mapbox, body[data-vista="orari"] #pannello { visibility: visible; }
+
+  /* Linee */
+  aside.index { display: block; overflow-y: auto; padding: 10px calc(12px + env(safe-area-inset-right)) 16px calc(12px + env(safe-area-inset-left)); }
+  .mob-azioni { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mob-azioni .calcola, .mob-azioni .btn { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 8px; font-weight: 700; line-height: 1.15; }
+  .cerca-riga { position: sticky; top: -10px; z-index: 3; background: var(--bg); padding: 10px 0 8px; }
+  .search { font-size: 16px; min-height: 44px; }
+  .lines { max-height: none; overflow: visible; }
+  .lines h3 { top: 51px; border-radius: var(--radius) var(--radius) 0 0; }
+  .lines button { min-height: 52px; grid-template-columns: minmax(64px, max-content) minmax(0, 1fr); }
+  .lines .nm { font-size: .95rem; }
+  .lines .meta { font-size: .8rem; }
+  aside.index footer { margin-top: 14px; line-height: 1.5; }
+  .linkbtn { padding: 6px 0; }
+
+  /* Mappa */
+  .mapbox { gap: 0; }
+  #map { flex: 1 1 0; height: auto; min-height: 0; border: 0; border-radius: 0; }
+  .leaflet-control-attribution { font-size: .68rem; }
+  .leaflet-popup-content { max-width: calc(100vw - 76px); font-size: .92rem; }
+  .pop { max-height: 38vh; max-height: 38dvh; overflow-y: auto; }
+  .pop .dep, .pop .arr .dep { max-height: none; overflow: visible; }
+  .pop-aperto .leaflet-top { display: none; } /* i comandi coprirebbero il riquadro della fermata */
+  .near button { padding: 9px 0; }
+  .maptools { gap: 8px; border-top: 1px solid var(--rule); padding: 8px calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left)); }
+  .maptools .btn { min-height: 40px; }
+  .maptools .chk { min-height: 40px; line-height: 1.15; }
+  /* una riga di pulsanti; il filtro compare con Zone, i comandi dell'ora solo con i bus accesi */
+  .maptools .grp, .vehbar { display: contents; }
+  .maptools .zone, #vicino, #vehOn { flex: 1 1 auto; }
+  .maptools .zone > .btn, #vicino, #vehOn { justify-content: center; }
+  .maptools .grp > .chk { display: none; order: 1; flex-basis: 100%; }
+  .maptools .zone[open] ~ .chk, .maptools .grp > .chk:has(:checked) { display: inline-flex; }
+  .vehbar > * { order: 2; }
+  .vehbar > #vehOn { order: 0; }
+  #vehOn[aria-pressed="false"] ~ * { display: none; }
+  .vehbar > .cnt, #mstatus { order: 3; flex-basis: 100%; }
+  #schermo, #stampa { display: none; }
+  #mstatus:empty, #vehCnt:empty { display: none; }
+  .vehbar input[type=range] { flex: 1 1 60px; min-width: 60px; height: 32px; }
+  .vehbar .cnt { font-size: .75rem; line-height: 1.25; }
+  .vehbar .btn { padding-inline: 8px; }
+  details.zone .dd { top: auto; bottom: calc(100% + 4px); max-height: 50vh; overflow-y: auto; max-width: calc(100vw - 24px); }
+  details.zone .dd label { min-height: 38px; }
+  details.zone .dd a { padding: 8px 4px; font-size: .9rem; }
+  /* linea scelta, sopra la mappa */
+  .mob-linea { display: flex; align-items: center; gap: 10px; padding: 6px calc(12px + env(safe-area-inset-right)) 6px calc(12px + env(safe-area-inset-left)); background: var(--surface); border-bottom: 1px solid var(--rule); }
+  .mob-linea[hidden] { display: none; }
+  .mob-linea .nm { flex: 1; min-width: 0; font-size: .88rem; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .mob-linea .btn { min-height: 40px; min-width: 40px; justify-content: center; }
+
+  /* Orari: prima il quadro, poi percorsi e note */
+  #pannello { display: flex; flex-direction: column; overflow-y: auto; border: 0; border-radius: 0; padding: 10px calc(12px + env(safe-area-inset-right)) 16px calc(12px + env(safe-area-inset-left)); }
+  #pannello > * { flex: none; }
+  .panel h2 { font-size: 1.25rem; }
+  .lhead { flex-wrap: nowrap; gap: 10px; }
+  .lhead > div { min-width: 0; }
+  .lhead .badge { height: 36px; min-width: 48px; font-size: 1.3rem; }
+  .lhead .sub { font-size: .8rem; }
+  .bar { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 8px; margin: 10px 0 8px; }
+  .seg { display: flex; }
+  .seg button { min-height: 42px; }
+  .seg[aria-label="Calendario"] { position: relative; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .seg[aria-label="Calendario"]::-webkit-scrollbar { display: none; }
+  .seg[aria-label="Calendario"] button { flex: 1 0 auto; justify-content: center; white-space: nowrap; }
+  .seg[aria-label="Direzione"] { flex-wrap: nowrap; }
+  .seg[aria-label="Direzione"] button { flex: 1 1 0; min-width: 0; justify-content: center; text-align: center; line-height: 1.15; overflow-wrap: anywhere; font-size: .84rem; padding: 6px 8px; }
+  .bar .chk { min-height: 32px; }
+  .chk input { width: 20px; height: 20px; flex: none; }
+  #pannello > .perc, #pannello > .note { order: 1; margin: 14px 0 0; }
+  #pannello > .note.perc-filtro, #pannello > .note.tt-da { order: 0; margin: 0 0 8px; }
+  #pannello > h2 + .note { order: 0; margin: 6px 0 10px; }
+  .perc button { min-height: 44px; }
+  .favbar .btn { min-height: 40px; }
+  .tt-wrap { max-height: calc(100vh - 190px); max-height: calc(100dvh - 190px); }
+  table.tt { font-size: .95rem; }
+  table.tt th, table.tt td { padding: 7px 7px; }
+  table.tt thead th { min-width: 44px; }
+  table.tt th.stop { min-width: 36vw; max-width: 36vw; font-size: .82rem; overflow-wrap: break-word; }
+  /* riepilogo di tutte le linee: solo linea, percorso e corse del giorno */
+  .summary th:nth-child(n+3):not(:nth-last-child(2)), .summary td:nth-child(n+3):not(:nth-last-child(2)) { display: none; }
+  .summary td { padding-block: 10px; }
+
+  /* barra in basso */
+  .mob-nav { grid-area: 3 / 1; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface); border-top: 1px solid var(--rule); z-index: 5;
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .mob-nav button { all: unset; box-sizing: border-box; cursor: pointer; min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .78rem; font-weight: 600; color: var(--muted); border-top: 3px solid transparent; }
+  .mob-nav button[aria-pressed="true"] { color: var(--accent); border-top-color: var(--accent); }
+  .mob-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+  .mob-nav svg { display: block; }
+
+  #privacy { max-height: 86dvh; }
+  #privacy .privacy-chiudi button { min-width: 44px; min-height: 44px; background: var(--surface); }
+}
+/* telefono in orizzontale: testata su una riga sola */
+@media screen and (max-height: 500px) and (pointer: coarse) {
+  header.top { grid-template-columns: minmax(0, 1fr) auto auto; padding-block: 4px; }
+  header.top h1 { font-size: 1.2rem; }
+  header.top h1 small, header.top .logo, .ia { display: none; }
+  header.top .controls { grid-area: 1 / 2 / 2 / 4; }
+  .mob-nav button { min-height: 40px; flex-direction: row; gap: 8px; }
+  .tt-wrap { max-height: calc(100dvh - 110px); }
+  .mob-linea { padding-block: 2px; }
+  .mob-linea .btn, .maptools .btn { min-height: 34px; padding-block: 2px; }
+  .maptools { padding-block: 4px; }
+  .vehbar > .cnt { display: none; }
+  table.tt th.stop { min-width: 26vw; max-width: 26vw; }
+}
 </style>
 
 </head>
-<body>
+<body data-vista="linee">
 <div class="app">
   <header class="top">
     <h1 id="titolo"><a id="home" href="./" title="Torna alla mappa con tutte le linee">/*TITOLO*/</a><small id="sottotitolo"></small></h1>
@@ -928,13 +1066,17 @@ details.zone .dd small { color: var(--muted); margin-left: auto; font-variant-nu
   </header>
 
   <aside class="index">
-    <a class="calcola" id="calcola" href="https://tpl.astralspa.it/" target="_blank" rel="noopener" title="Calcola il percorso da un indirizzo a un altro con il pianificatore di viaggio Astral (si apre in una nuova scheda)">Calcola percorso</a>
-    <input class="search" id="cerca" type="search" placeholder="Cerca linea o fermata…" aria-label="Cerca linea o fermata">
+    <div class="mob-azioni">
+      <a class="calcola" id="calcola" href="https://tpl.astralspa.it/" target="_blank" rel="noopener" title="Calcola il percorso da un indirizzo a un altro con il pianificatore di viaggio Astral (si apre in una nuova scheda)">Calcola percorso</a>
+      <button type="button" class="btn solo-mob" id="mobVicino">◎ Fermate vicine</button>
+    </div>
+    <div class="cerca-riga"><input class="search" id="cerca" type="search" placeholder="Cerca linea o fermata…" aria-label="Cerca linea o fermata"></div>
     <ul class="lines" id="elenco"></ul>
   </aside>
 
   <main>
     <div class="mapbox" id="mapbox">
+      <div class="mob-linea solo-mob" id="mobLinea" hidden></div>
       <div id="map" role="region" aria-label="Mappa della rete"></div>
       <div class="maptools">
         <div class="grp">
@@ -961,6 +1103,12 @@ details.zone .dd small { color: var(--muted); margin-left: auto; font-variant-nu
   </main>
 
   <footer id="piede"></footer>
+  <!-- solo su cellulare: passa fra le tre viste -->
+  <nav class="mob-nav solo-mob" id="mobNav" aria-label="Viste del sito">
+    <button type="button" data-v="linee" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Linee</button>
+    <button type="button" data-v="mappa" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5v13L9 17l6 3 6-2.5v-13L15 7 9 4ZM9 4v13M15 7v13"/></svg>Mappa</button>
+    <button type="button" data-v="orari" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>Orari</button>
+  </nav>
 <!-- informativa privacy e cookie (artt. 13-14 GDPR, art. 122 D.Lgs. 196/2003, Linee guida Garante 10/06/2021). -->
 <dialog id="privacy" aria-labelledby="privacyTitolo">
   <form method="dialog" class="privacy-chiudi"><button aria-label="Chiudi l'informativa">✕</button></form>
@@ -1157,7 +1305,7 @@ Object.entries(BASI).forEach(([nome, layer]) => {
 });
 (BASI[store.get(BASE_KEY)] || BASI["Esri stradale"]).addTo(map);
 L.control.layers(BASI, null, { position: "topright" }).addTo(map);
-const renderer = L.canvas({ padding: 0.3 });
+const renderer = L.canvas({ padding: 0.3, tolerance: matchMedia("(pointer: coarse)").matches ? 8 : 0 });
 const lineLayers = {};
 const allBounds = L.latLngBounds([]);
 LINEE.forEach(l => {
@@ -1342,6 +1490,7 @@ $("#elenco").addEventListener("click", e => {
   } else if (b.dataset.line) go(b.dataset.line);
   else if (b.dataset.stop) {
     const i = +b.dataset.stop, s = STOPS[i];
+    vista("mappa");
     map.setView([s[3], s[4]], 16);
     openStop(i);
   }
@@ -1452,6 +1601,7 @@ function renderLine() {
       }).join("") + `</tr>`;
   }).join("");
 
+  const primaScorri = mobPrima();
   $("#pannello").innerHTML = `
     <div class="lhead">${badge(l)}<div><h2>${esc(l.nome)}</h2>
       <div class="sub">${esc(l.area)}${(l.comuni || []).length > 1 || (l.comuni || [])[0] !== l.area ? ` · comuni: ${esc((l.comuni || []).join(", "))}` : ""}${l.km != null ? ` · percorso fino a ${l.km.toLocaleString("it-IT")} km` : ""} · <a href="#" id="tutte" style="color:var(--accent)">tutte le linee</a></div></div></div>
@@ -1480,9 +1630,13 @@ function renderLine() {
       ${showLett ? "La lettera sotto il numero della corsa indica il percorso seguito. " : ""}Clicca un percorso per evidenziarlo e vedere solo le sue fermate, il numero di una corsa per vederla sulla mappa o metterla fra i preferiti (★), o il nome di una fermata per le sue partenze.
       Orari in grassetto: fermate principali; «·» la corsa non passa dalla fermata.<span data-rtnote>${rtNote()}</span></p>
     ${scelta ? `<div class="favbar"><span>Corsa delle <b>${hhmm(partenza(scelta))}</b> da ${esc(primaFermata(t, scelta))} → ${esc(t.titolo)}</span>
-      <button type="button" class="btn fav-btn" id="favBtn" aria-pressed="${isPreferito(l, scelta)}">${isPreferito(l, scelta) ? "★ Nei preferiti" : "☆ Aggiungi ai preferiti"}</button></div>` : ""}
+      <button type="button" class="btn fav-btn" id="favBtn" aria-pressed="${isPreferito(l, scelta)}">${isPreferito(l, scelta) ? "★ Nei preferiti" : "☆ Aggiungi ai preferiti"}</button>
+      <button type="button" class="btn solo-mob" id="mobCorsa">Vedi sulla mappa</button></div>` : ""}
     ${filtroPerc ? `<p class="note perc-filtro">Percorso ${vlett(pv[state.variant], l.col)}: sono mostrate solo le sue ${servite.size} fermate${state.onlyMain ? " (qui le principali)" : ""}, le altre ${t.fermate.length - servite.size} della linea sono nascoste. <a href="#" id="tutteFermate" style="color:var(--accent)">Mostra tutte le fermate</a></p>` : ""}
+    <p class="note tt-da solo-mob" id="ttDa"></p>
     <div class="tt-wrap"><table class="tt"><thead>${thead}</thead><tbody>${tbody}</tbody></table></div>`;
+
+  mobQuadro(t, primaScorri);
 
   const p = $("#pannello");
   p.querySelector("#tutte").addEventListener("click", e => { e.preventDefault(); go(null); });
@@ -1503,6 +1657,7 @@ function renderLine() {
       renderLine();
       const pts = state.variant ? shapePts(state.variant) : [];
       const bb = pts.length ? L.latLngBounds(pts) : lineLayers[l.id].getBounds();
+      if (state.variant) vista("mappa");
       if (bb.isValid()) map.fitBounds(bb, { padding: [30, 30] });
     });
     b.addEventListener("mouseenter", () => drawRoute(v.id));
@@ -1510,6 +1665,7 @@ function renderLine() {
   });
   drawRoute();
   p.querySelector("#soloPrinc").addEventListener("change", e => { state.onlyMain = e.target.checked; store.set("udr3-soloPrinc", state.onlyMain ? "1" : "0"); renderLine(); });
+  p.querySelector("#mobCorsa")?.addEventListener("click", () => vista("mappa"));
   p.querySelector("#favBtn")?.addEventListener("click", () => {
     togglePreferito(l, t, scelta);
     const w = p.querySelector(".tt-wrap"), sx = w.scrollLeft, sy = w.scrollTop;
@@ -1525,6 +1681,7 @@ function renderLine() {
   p.querySelector("tbody").addEventListener("click", e => {
     const th = e.target.closest("th[data-s]"); if (!th) return;
     const s = +th.dataset.s, st = STOPS[s];
+    vista("mappa");
     map.setView([st[3], st[4]], Math.max(map.getZoom(), 15));
     openStop(s);
     document.getElementById("map").scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -1945,6 +2102,78 @@ function drawRoute(hover) {
 }
 map.on("zoomend", () => { if (state.line) drawRoute(); });
 
+/* ---------- versione per cellulari: una vista alla volta ---------- */
+// stessa condizione del foglio di stile; su computer nessuna di queste funzioni cambia qualcosa
+const MOB = matchMedia("screen and (max-width: 760px), screen and (max-height: 500px) and (pointer: coarse)");
+const mob = { vista: "linee", quadro: "", corsa: null };
+function vista(v) {
+  mob.vista = document.body.dataset.vista = v;
+  document.querySelectorAll("#mobNav [data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
+  if (v === "orari") mobCalendario();
+}
+vista("linee");
+$("#mobNav").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) vista(b.dataset.v); });
+$("#mobVicino").addEventListener("click", () => { vista("mappa"); $("#vicino").click(); });
+$("#mobLinea").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.apri) vista("orari"); else go(null);
+});
+// linea scelta sopra la mappa: va scritta prima di centrare la mappa, perché ne cambia l'altezza
+function mobLinea() {
+  const l = state.line && byId[state.line], el = $("#mobLinea");
+  el.hidden = !l;
+  if (l) el.innerHTML = `${badge(l)}<span class="nm">${esc(l.nome)}</span><button type="button" class="btn" data-apri="1">Orari</button>` +
+    `<button type="button" class="btn" aria-label="Torna a tutte le linee" title="Tutte le linee">✕</button>`;
+  if (MOB.matches) map.invalidateSize({ animate: false });
+}
+// scelta una linea dall'elenco si aprono gli orari, scelta dalla mappa si resta sulla mappa; tolta la linea si torna all'elenco
+function mobDopo() {
+  if (state.line && mob.vista === "linee") vista("orari");
+  else if (!state.line && mob.vista === "orari") vista("linee");
+}
+// calendario scelto sempre visibile nella striscia che scorre
+function mobCalendario() {
+  const b = MOB.matches && document.querySelector('.seg[aria-label="Calendario"] [aria-pressed="true"]');
+  if (b) b.parentElement.scrollLeft = b.offsetLeft - (b.parentElement.clientWidth - b.offsetWidth) / 2;
+}
+// quadro orario: all'apertura si parte dalla prossima corsa di oggi, poi si mantiene lo scorrimento
+const mobPrima = () => { const w = MOB.matches && document.querySelector(".tt-wrap"); return w ? [w.scrollLeft, w.scrollTop] : [0, 0]; };
+function mobQuadro(t, [sx, sy]) {
+  if (!MOB.matches) return;
+  mobCalendario();
+  const w = document.querySelector(".tt-wrap"), th = k => w.querySelector(`th[data-k="${k}"]`);
+  // distanza fra il bordo della colonna fissa delle fermate e la colonna di una corsa
+  const dista = k => th(k).getBoundingClientRect().left - w.querySelector("th.stop").getBoundingClientRect().right;
+  const vai = k => { if (k > 0) w.scrollLeft += dista(k); else w.scrollLeft = 0; };
+  const chiave = [state.line, state.svc, t.dir, state.day].join("|"), nuovo = chiave !== mob.quadro;
+  const now = new Date(), adesso = now.getHours() * 60 + now.getMinutes();
+  const oggi = state.day === ymd(now) && activeOn(state.svc, state.day);
+  const k = oggi ? t.corse.findIndex(c => partenza(c) >= adesso) : -1;
+  if (nuovo) vai(k); else { w.scrollLeft = sx; w.scrollTop = sy; }
+  // corsa scelta dai preferiti o dal bus sulla mappa: la si porta in vista
+  if (state.trip && state.trip !== mob.corsa) {
+    const s = t.corse.findIndex(c => c.id === state.trip);
+    if (s >= 0 && (dista(s) < 0 || th(s).getBoundingClientRect().right > w.getBoundingClientRect().right)) vai(s);
+  }
+  mob.quadro = chiave; mob.corsa = state.trip;
+  const nota = $("#ttDa");
+  if (k > 0) nota.innerHTML = `Prossima partenza: <b>${hhmm(partenza(t.corse[k]))}</b>. Scorri a sinistra per le corse precedenti.`;
+  else if (oggi && k < 0) nota.textContent = "Per oggi le corse in questa direzione sono già partite tutte.";
+  else nota.remove();
+}
+// il piè di pagina (validità, contatti, privacy) sta in fondo all'elenco delle linee
+function mobPiede() {
+  const p = $("#piede");
+  document.documentElement.classList.toggle("mob", MOB.matches);  // mostra i comandi .solo-mob
+  if (MOB.matches) $("aside.index").appendChild(p); else $("#mobNav").before(p);
+  map.invalidateSize({ animate: false });
+}
+MOB.addEventListener("change", () => { mobPiede(); if (state.line) renderLine(); });
+mobPiede();
+map.on("popupopen popupclose", e => map.getContainer().classList.toggle("pop-aperto", e.type === "popupopen"));
+// l'altezza della mappa cambia anche con le righe dei comandi sotto (es. il conteggio dei bus)
+if (window.ResizeObserver) new ResizeObserver(() => { if (MOB.matches) map.invalidateSize({ animate: false }); }).observe($("#map"));
+
 /* ---------- navigazione ---------- */
 function lineVisible(l) {
   if (state.line === l.id) return true;
@@ -1978,6 +2207,7 @@ function apply(id) {
   state.trip = null;
   tripLayer.clearLayers();
   map.closePopup();
+  mobLinea();
   styleLines();
   if (state.line) {
     const l = byId[state.line];
@@ -1994,6 +2224,7 @@ function apply(id) {
     drawRoute();
   }
   renderList();
+  mobDopo();
 }
 window.addEventListener("popstate", () => apply(location.hash.replace(/^#linea-/, "")));
 // titolo: torna alla mappa iniziale con tutte le linee, senza ricaricare la pagina (resta il giorno scelto)
