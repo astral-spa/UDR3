@@ -1049,7 +1049,7 @@ details.zone .dd small { color: var(--muted); margin-left: auto; font-variant-nu
   #pannello > .note { order: 1; margin: 14px 0 0; }
   /* percorsi: subito sotto i tasti, chiusi; si aprono con un tocco e sono solo quelli della direzione scelta */
   #pannello > .perc { margin: 0 0 8px; gap: 0; }
-  .perc .other, .perc h4, .perc:not(.aperto) ul { display: none; }
+  .perc .other, .perc h4, .perc:not(.aperto) li:not(:has([aria-pressed="true"])) { display: none; } /* chiusi: resta solo quello scelto */
   .perc button.apri { display: flex; min-height: 40px; padding: 4px 0; border: 0; background: none; color: var(--accent); font-size: .9rem; font-weight: 700; }
   .perc .apri::after { content: "▾"; }
   .perc.aperto .apri::after { content: "▴"; }
@@ -1061,6 +1061,12 @@ details.zone .dd small { color: var(--muted); margin-left: auto; font-variant-nu
   table.tt { font-size: .95rem; }
   table.tt th, table.tt td { padding: 7px 7px; }
   table.tt thead th { min-width: 44px; }
+  /* corse del percorso scelto */
+  table.tt .pc { background: var(--hl); color: var(--ink); }
+  table.tt .pc.sel { box-shadow: inset 2px 0 0 var(--accent), inset -2px 0 0 var(--accent); }
+  table.tt thead th.ov { opacity: 1; color: var(--rule); }
+  table.tt thead th.ov .vl { opacity: .35; }
+  .solo-pc { display: none; }
   table.tt th.stop { min-width: 36vw; max-width: 36vw; font-size: .82rem; overflow-wrap: break-word; }
   /* riepilogo di tutte le linee: solo linea, percorso e corse del giorno */
   .summary th:nth-child(n+3):not(:nth-last-child(2)), .summary td:nth-child(n+3):not(:nth-last-child(2)) { display: none; }
@@ -1628,13 +1634,13 @@ function renderLine() {
   // percorso selezionato in questa direzione: si vedono solo le fermate servite dalle sue corse
   const inDir = state.variant && pv[state.variant] && pv[state.variant].dir === t.dir && t.corse.some(c => c.shape === state.variant);
   const servite0 = inDir ? new Set(t.fermate.map((s, i) => i).filter(i => t.corse.some(c => c.shape === state.variant && c.o[i] != null))) : null;
-  const filtroPerc = !!servite0 && servite0.size < t.fermate.length;  // niente da nascondere se il percorso passa da tutte le fermate
+  const filtroPerc = !MOB.matches && !!servite0 && servite0.size < t.fermate.length;  // niente da nascondere se il percorso passa da tutte le fermate
   const servite = filtroPerc ? servite0 : null;
   const rows = t.fermate.map((s, i) => ({ s, i }))
     .filter(r => !servite || servite.has(r.i))
     .filter(r => !state.onlyMain || t.princ[r.i] || nextRows.has(r.i));
   const showLett = t.corse.some(c => pv[c.shape] && pv[c.shape].multi);
-  const cls = c => [state.trip === c.id ? "sel" : "", state.variant && pv[state.variant] && pv[state.variant].dir === t.dir && c.shape !== state.variant ? "ov" : ""].join(" ").trim();
+  const cls = c => [state.trip === c.id ? "sel" : "", inDir && c.shape === state.variant ? "pc" : "", (inDir || !MOB.matches) && state.variant && pv[state.variant] && pv[state.variant].dir === t.dir && c.shape !== state.variant ? "ov" : ""].join(" ").trim();
   let thead = `<tr><th class="stop">Fermata</th>` + t.corse.map((c, k) => {
     const v = pv[c.shape];
     return `<th data-k="${k}" title="Corsa ${esc(c.sn || c.id)}${v ? ` – percorso ${v.lett}` : ""} – clicca per vederla sulla mappa e aggiungerla ai preferiti" class="${cls(c)}">${isPreferito(l, c) ? '<span class="fav-mark" title="Corsa preferita">★</span>' : ""}${k + 1}${showLett && v ? `<br>${vlett(v, l.col)}` : ""}` +
@@ -1680,7 +1686,7 @@ function renderLine() {
     <p class="note">${t.corse.length} corse · ${sv.scol ? "periodo scolastico, " : ""}valido dal ${itDate(sv.dal)} al ${itDate(sv.al)}.${esclusi}
       ${activeOn(state.svc, state.day) ? "" : ` <b>Questo calendario non è attivo ${esc(itLong(state.day))}.</b>`}
       Sulla mappa la direzione scelta è a tratto pieno con le frecce del senso di marcia (P = partenza, A = arrivo), l'altra è tratteggiata.
-      ${showLett ? "La lettera sotto il numero della corsa indica il percorso seguito. " : ""}Clicca un percorso per evidenziarlo e vedere solo le sue fermate, il numero di una corsa per vederla sulla mappa o metterla fra i preferiti (★), o il nome di una fermata per le sue partenze.
+      ${showLett ? "La lettera sotto il numero della corsa indica il percorso seguito. " : ""}Clicca un percorso per evidenziarlo<span class="solo-pc"> e vedere solo le sue fermate</span>, il numero di una corsa per vederla sulla mappa o metterla fra i preferiti (★), o il nome di una fermata per le sue partenze.
       Orari in grassetto: fermate principali; «·» la corsa non passa dalla fermata.<span data-rtnote>${rtNote()}</span></p>
     ${scelta ? `<div class="favbar"><span>Corsa delle <b>${hhmm(partenza(scelta))}</b> da ${esc(primaFermata(t, scelta))} → ${esc(t.titolo)}</span>
       <button type="button" class="btn fav-btn" id="favBtn" aria-pressed="${isPreferito(l, scelta)}">${isPreferito(l, scelta) ? "★ Nei preferiti" : "☆ Aggiungi ai preferiti"}</button>
@@ -1704,7 +1710,7 @@ function renderLine() {
     b.addEventListener("click", () => {
       state.trip = null; tripLayer.clearLayers();
       state.variant = state.variant === v.id ? null : v.id;
-      if (state.variant) mob.percorsi = null;  // al ritorno dalla mappa si ritrova subito la tabella
+      mob.percorsi = null;  // su cellulare l'elenco si chiude e sotto c'è la tabella con le corse evidenziate
       if (state.variant && v.dir !== state.dir) {
         state.dir = v.dir;
         if (!l.tab.some(x => x.svc === state.svc && x.dir === v.dir)) state.svc = (v.tabs.find(x => activeOn(x.svc, state.day)) || v.tabs[0]).svc;
@@ -1713,7 +1719,7 @@ function renderLine() {
       renderLine();
       const pts = state.variant ? shapePts(state.variant) : [];
       const bb = pts.length ? L.latLngBounds(pts) : lineLayers[l.id].getBounds();
-      if (state.variant) vista("mappa");
+      if (MOB.matches) $("#pannello").scrollTop = 0;
       if (bb.isValid()) map.fitBounds(bb, { padding: [30, 30] });
     });
     b.addEventListener("mouseenter", () => drawRoute(v.id));
@@ -2241,16 +2247,25 @@ function mobQuadro(t, [sx, sy]) {
   const chiave = [state.line, state.svc, t.dir, state.day].join("|"), nuovo = chiave !== mob.quadro;
   const now = new Date(), adesso = now.getHours() * 60 + now.getMinutes();
   const oggi = state.day === ymd(now) && activeOn(state.svc, state.day);
-  const k = oggi ? t.corse.findIndex(c => partenza(c) >= adesso) : -1;
-  if (nuovo) vai(k); else { w.scrollLeft = sx; w.scrollTop = sy; }
+  // con un percorso scelto contano solo le sue corse
+  const pc = state.variant && percorsiOf(byId[state.line]).find(v => v.id === state.variant && v.dir === t.dir);
+  const sua = c => !pc || c.shape === pc.id;
+  const k = oggi ? t.corse.findIndex(c => sua(c) && partenza(c) >= adesso) : -1;
+  if (pc && mob.scelto !== pc.id && t.corse.some(sua)) vai(k >= 0 ? k : t.corse.findIndex(sua));
+  else if (nuovo) vai(k); else { w.scrollLeft = sx; w.scrollTop = sy; }
   // corsa scelta dai preferiti o dal bus sulla mappa: la si porta in vista
   if (state.trip && state.trip !== mob.corsa) {
     const s = t.corse.findIndex(c => c.id === state.trip);
     if (s >= 0 && (dista(s) < 0 || th(s).getBoundingClientRect().right > w.getBoundingClientRect().right)) vai(s);
   }
-  mob.quadro = chiave; mob.corsa = state.trip;
+  mob.quadro = chiave; mob.corsa = state.trip; mob.scelto = pc ? pc.id : null;
   const nota = $("#ttDa");
-  if (k > 0) nota.innerHTML = `Prossima partenza: <b>${hhmm(partenza(t.corse[k]))}</b>. Scorri a sinistra per le corse precedenti.`;
+  if (pc) {
+    const nome = `percorso ${pc.lett}`;
+    if (!t.corse.some(sua)) nota.textContent = `Il ${nome} non ha corse in questo orario.`;
+    else if (k >= 0) nota.innerHTML = `Prossima partenza del ${nome}: <b>${hhmm(partenza(t.corse[k]))}</b>.`;
+    else nota.textContent = oggi ? `Per oggi le corse del ${nome} sono già partite tutte.` : `Sono evidenziate le corse del ${nome}.`;
+  } else if (k > 0) nota.innerHTML = `Prossima partenza: <b>${hhmm(partenza(t.corse[k]))}</b>. Scorri a sinistra per le corse precedenti.`;
   else if (oggi && k < 0) nota.textContent = "Per oggi le corse in questa direzione sono già partite tutte.";
   else nota.remove();
 }
