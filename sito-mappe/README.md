@@ -10,8 +10,10 @@ Sito con mappa interattiva e quadri orari della rete, generato dal GTFS. È un u
   VLMN Valmontone, ZGRL Zagarolo; le LA sono le linee intercomunali) con ricerca per linea, comune o fermata e
   numero di corse nel giorno scelto.
 - **Giorno**: si sceglie una data; linee, corse e partenze seguono i calendari.
-- **Calendari**: giorni della settimana e validità da `calendar.txt`, con le chiusure scolastiche di
-  `calendar_dates.txt` indicate sotto ogni quadro orario.
+- **Calendari**: giorni della settimana e validità da `calendar.txt`, con le date aggiunte e tolte da
+  `calendar_dates.txt`. Quando in un giorno valgono più `service_id` insieme, le loro corse sono unite in un solo
+  quadro, linea per linea: ogni gruppo di giorni con le stesse corse è un calendario. I giorni senza servizio sono
+  indicati sotto ogni quadro orario.
 - **Mappa** (sfondi Esri: stradale, topografica, grigio chiaro, satellite): percorsi della linea con frecce del
   senso di marcia, capolinea P/A, varianti di percorso evidenziabili, filtro per zone, schermo intero, stampa.
 - **Quadro orario** per calendario e direzione, con fermate principali o tutte; clic su una corsa per vederla
