@@ -1085,7 +1085,11 @@ details.zone .dd small { color: var(--muted); margin-left: auto; font-variant-nu
 }
 /* sfondo della vista mobile (col tema scuro restano i colori scuri) */
 @media screen and (max-width: 760px) and (prefers-color-scheme: light), screen and (max-height: 500px) and (pointer: coarse) and (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) { --bg: #d9f1f4; --rule: #b6d8dc; } /* il colore di questa UdR (#3d6f74) molto schiarito */
+  :root:not([data-theme="dark"]) { --bg: #97ccd1; --rule: #a9d4d8; } /* il colore di questa UdR (#3d6f74) schiarito */
+  /* scritte appoggiate sullo sfondo: più scure, per leggerle bene */
+  :root:not([data-theme="dark"]) :is(header.top small, .ia, aside.index footer, .maptools .cnt, #mstatus) { color: #2c3a35; }
+  :root:not([data-theme="dark"]) :is(.daytag, header.top .riga, aside.index footer a, aside.index footer .linkbtn) { color: #06493f; }
+  :root:not([data-theme="dark"]) header.top .controls .riga::after { color: #06493f; }
 }
 /* telefono in orizzontale: testata su una riga sola */
 @media screen and (max-height: 500px) and (pointer: coarse) {
