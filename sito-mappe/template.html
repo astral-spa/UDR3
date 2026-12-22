@@ -1059,6 +1059,10 @@ details.zone .dd small { color: var(--muted); margin-left: auto; font-variant-nu
   #privacy { max-height: 86dvh; }
   #privacy .privacy-chiudi button { min-width: 44px; min-height: 44px; background: var(--surface); }
 }
+/* sfondo della vista mobile (col tema scuro restano i colori scuri) */
+@media screen and (max-width: 760px) and (prefers-color-scheme: light), screen and (max-height: 500px) and (pointer: coarse) and (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) { --bg: #dcecf9; --rule: #c3d8e8; }
+}
 /* telefono in orizzontale: testata su una riga sola */
 @media screen and (max-height: 500px) and (pointer: coarse) {
   header.top { grid-template-columns: minmax(0, 1fr) auto auto; padding-block: 4px; }
