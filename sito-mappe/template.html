@@ -969,15 +969,17 @@ details.zone .dd small { color: var(--muted); margin-left: auto; font-variant-nu
   .linkbtn { padding: 6px 0; }
 
   /* Mappa */
-  .mapbox { gap: 0; }
-  #map { flex: 1 1 0; height: auto; min-height: 0; border: 0; border-radius: 0; }
+  /* la mappa sta in un riquadro: col dito sui margini o sui comandi scorre la pagina, sul riquadro si sposta la mappa */
+  .mapbox { gap: 0; overflow-y: auto; }
+  .mapbox > * { flex: none; }
+  #map { flex: 1 0 260px; height: auto; margin: 12px calc(16px + env(safe-area-inset-right)) 4px calc(16px + env(safe-area-inset-left)); }
   .leaflet-control-attribution { font-size: .68rem; }
   .leaflet-popup-content { max-width: calc(100vw - 76px); font-size: .92rem; }
   .pop { max-height: 38vh; max-height: 38dvh; overflow-y: auto; }
   .pop .dep, .pop .arr .dep { max-height: none; overflow: visible; }
   .pop-aperto .leaflet-top { display: none; } /* i comandi coprirebbero il riquadro della fermata */
   .near button { padding: 9px 0; }
-  .maptools { gap: 8px; border-top: 1px solid var(--rule); padding: 8px calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left)); }
+  .maptools { gap: 8px; padding: 8px calc(16px + env(safe-area-inset-right)) 12px calc(16px + env(safe-area-inset-left)); }
   .maptools .btn { min-height: 40px; }
   .maptools .chk { min-height: 40px; line-height: 1.15; }
   /* tre tasti; zone, filtro e ora della simulazione stanno sotto «Altro» */
@@ -1075,7 +1077,8 @@ details.zone .dd small { color: var(--muted); margin-left: auto; font-variant-nu
   .tt-wrap { max-height: calc(100dvh - 110px); }
   .mob-linea { padding-block: 2px; }
   .mob-linea button, .maptools .btn { min-height: 36px; padding-block: 2px; }
-  .maptools { padding-block: 4px; }
+  .maptools { padding-block: 4px 8px; }
+  #map { flex-basis: 220px; margin-inline: calc(48px + env(safe-area-inset-left)) calc(48px + env(safe-area-inset-right)); margin-top: 8px; }
   .vehbar > #vehOn[aria-pressed="true"] ~ .cnt { display: none; }
   table.tt th.stop { min-width: 26vw; max-width: 26vw; }
 }
@@ -2145,9 +2148,11 @@ const mob = { vista: "linee", quadro: "", corsa: null };
 function vista(v) {
   mob.vista = document.body.dataset.vista = v;
   document.querySelectorAll("#mobNav [data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
+  if (v === "mappa") mapbox.scrollTop = 0;
 }
 vista("linee");
 $("#mobNav").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) vista(b.dataset.v); });
+$("#vicino").addEventListener("click", () => { if (MOB.matches) mapbox.scrollTop = 0; });
 $("#mobVicino").addEventListener("click", () => { vista("mappa"); $("#vicino").click(); });
 $("#mobLinea").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -2170,6 +2175,7 @@ function mobDopo() {
 $("#mobAltro").addEventListener("click", () => {
   const aperto = $(".maptools").classList.toggle("altro");
   $("#mobAltro").setAttribute("aria-expanded", aperto);
+  if (aperto) mapbox.scrollTop = mapbox.scrollHeight;  // i comandi aggiunti stanno in fondo alla pagina
   if (!aperto && veh.on && !veh.live && state.day === ymd(new Date())) $("#vehNow").click();
 });
 // quadro orario: all'apertura si parte dalla prossima corsa di oggi, poi si mantiene lo scorrimento
