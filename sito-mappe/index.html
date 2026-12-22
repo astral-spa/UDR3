@@ -1039,6 +1039,7 @@ details.zone .dd small { color: var(--muted); margin-left: auto; font-variant-nu
   .seg[aria-label="Direzione"] { display: flex; flex: none; flex-wrap: nowrap; margin: 10px 0 8px; border: 2px solid var(--accent); }
   .seg[aria-label="Direzione"] button { flex: 1 1 0; min-width: 0; min-height: 46px; justify-content: center; text-align: center; line-height: 1.15; overflow-wrap: anywhere; font-size: .88rem; font-weight: 700; padding: 6px 8px; color: var(--accent); border-right-color: var(--accent); }
   .seg[aria-label="Direzione"] button[aria-pressed="true"] { color: var(--accent-ink); }
+  .seg[aria-label="Direzione"] .tit:has(+ .via) { display: none; } /* titoli uguali: si legge in cosa le direzioni sono diverse */
   /* una direzione sola: non c'è niente da scegliere, quindi è testo */
   .seg[aria-label="Direzione"].sola { border: 0; margin: 4px 0 8px; }
   .seg[aria-label="Direzione"].sola button { display: block; min-height: 0; padding: 0; background: none; color: var(--muted); font-size: .85rem; font-weight: 400; line-height: 1.3; text-align: left; pointer-events: none; }
@@ -1657,7 +1658,7 @@ function renderLine() {
       <label class="mob-cal solo-mob">Orario ${validi.length > 1 ? `<u>${esc(sv.label)}</u> ▾<select id="mobCal" aria-label="Calendario">${validi.map(s =>
         `<option value="${esc(s)}" ${s === state.svc ? "selected" : ""}>${esc(SVC[s].label)}</option>`).join("")}</select>` : esc(sv.label)}</label>
       <div class="seg ${nomi.dir}" role="group" aria-label="Direzione">${tabs.map(x =>
-        `<button data-dir="${esc(x.dir)}" aria-pressed="${x.dir === t.dir}">${esc(x.titolo)}</button>`).join("")}</div>
+        `<button data-dir="${esc(x.dir)}" aria-pressed="${x.dir === t.dir}"><span class="tit">${esc(x.titolo)}</span>${nomi.via ? `<span class="via solo-mob">${esc(nomi.via(x))}</span>` : ""}</button>`).join("")}</div>
       <label class="chk"><input type="checkbox" id="soloPrinc" ${state.onlyMain ? "checked" : ""}> Solo fermate principali</label>
     </div>
     <div class="perc" id="perc">${[...new Set(PV.map(v => v.dir))].map(d => {
@@ -2186,10 +2187,29 @@ $("#mobAltro").addEventListener("click", () => {
   if (aperto) mapbox.scrollTop = mapbox.scrollHeight;  // i comandi aggiunti stanno in fondo alla pagina
   if (!aperto && veh.on && !veh.live && state.day === ymd(new Date())) $("#vehNow").click();
 });
+// direzioni con lo stesso titolo (es. le circolari nei due sensi): i capolinea se sono diversi, altrimenti la prima fermata diversa
+function mobVia(tabs) {
+  if (tabs.length !== 2 || tabs[0].titolo !== tabs[1].titolo) return null;
+  const giri = tabs.map(t => {
+    const n = {}; t.corse.forEach(c => n[c.shape] = (n[c.shape] || 0) + 1);
+    const c = t.corse.reduce((a, b) => n[b.shape] > n[a.shape] ? b : a);  // una corsa del percorso più frequente
+    const serv = t.fermate.map((f, i) => ({ nome: STOPS[f][1], princ: t.princ[i], ok: c.o[i] != null })).filter(x => x.ok);
+    return { da: serv[0].nome, a: serv[serv.length - 1].nome, princ: serv.filter(x => x.princ).map(x => x.nome), tutte: serv.map(x => x.nome) };
+  });
+  const [g, h] = giri;
+  if (g.da !== h.da || g.a !== h.a) return x => { const q = giri[tabs.indexOf(x)]; return `da ${q.da} a ${q.a}`; };
+  for (const k of ["princ", "tutte"]) {
+    const i = g[k].findIndex((n, j) => h[k][j] && h[k][j] !== n);
+    if (i > 0) return x => `passa prima da ${giri[tabs.indexOf(x)][k][i]}`;
+  }
+  return null;
+}
 // il nome della linea e quello delle direzioni spesso coincidono: su cellulare se ne mostra uno solo
 function mobNomi(l, tabs) {
   const parole = s => s.toLowerCase().match(/[\p{L}\d]{3,}/gu) || [];
   const nome = parole(l.nome), una = tabs.length === 1;
+  const via = mobVia(tabs);
+  if (via) return { testa: "", dir: "", via };
   const uguale = tabs.some(x => {
     const d = parole(x.titolo);
     return nome.length > 0 && nome.filter(w => d.includes(w)).length >= nome.length * 2 / 3 && (!una || d[0] === nome[0]);
