@@ -1022,6 +1022,10 @@ details.zone .dd small { color: var(--muted); margin-left: auto; font-variant-nu
   .panel h2 { font-size: 1.25rem; }
   .lhead { flex-wrap: nowrap; gap: 10px; }
   .lhead > div { min-width: 0; }
+  /* il nome della linea si legge una volta sola: o accanto al codice o nelle direzioni (v. mobNomi) */
+  .lhead h2 { font: 600 1rem/1.25 var(--f-body); text-transform: none; letter-spacing: 0; }
+  .lhead.nome-nei-tasti h2, .seg.gia-nel-nome { display: none !important; }
+  .bar:has(.gia-nel-nome) .mob-cal { margin-bottom: 8px; }
   .lhead .badge { height: 36px; min-width: 48px; font-size: 1.3rem; }
   .lhead .sub { font-size: .8rem; }
   .lhead .sub .tutte { display: none; } /* c'è la scheda Linee */
@@ -1035,6 +1039,10 @@ details.zone .dd small { color: var(--muted); margin-left: auto; font-variant-nu
   .seg[aria-label="Direzione"] { display: flex; flex: none; flex-wrap: nowrap; margin: 10px 0 8px; border: 2px solid var(--accent); }
   .seg[aria-label="Direzione"] button { flex: 1 1 0; min-width: 0; min-height: 46px; justify-content: center; text-align: center; line-height: 1.15; overflow-wrap: anywhere; font-size: .88rem; font-weight: 700; padding: 6px 8px; color: var(--accent); border-right-color: var(--accent); }
   .seg[aria-label="Direzione"] button[aria-pressed="true"] { color: var(--accent-ink); }
+  /* una direzione sola: non c'è niente da scegliere, quindi è testo */
+  .seg[aria-label="Direzione"].sola { border: 0; margin: 4px 0 8px; }
+  .seg[aria-label="Direzione"].sola button { display: block; min-height: 0; padding: 0; background: none; color: var(--muted); font-size: .85rem; font-weight: 400; line-height: 1.3; text-align: left; pointer-events: none; }
+  .seg[aria-label="Direzione"].sola button::before { content: "Direzione: "; }
   .bar .chk { order: 1; min-height: 40px; margin-top: 6px; color: var(--ink); }
   .chk input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
   #pannello > .perc, #pannello > .note { order: 1; margin: 14px 0 0; }
@@ -1637,9 +1645,9 @@ function renderLine() {
       }).join("") + `</tr>`;
   }).join("");
 
-  const primaScorri = mobPrima();
+  const primaScorri = mobPrima(), nomi = mobNomi(l, tabs);
   $("#pannello").innerHTML = `
-    <div class="lhead">${badge(l)}<div><h2>${esc(l.nome)}</h2>
+    <div class="lhead ${nomi.testa}">${badge(l)}<div><h2>${esc(l.nome)}</h2>
       <div class="sub">${esc(l.area)}${(l.comuni || []).length > 1 || (l.comuni || [])[0] !== l.area ? ` · comuni: ${esc((l.comuni || []).join(", "))}` : ""}${l.km != null ? ` · percorso fino a ${l.km.toLocaleString("it-IT")} km` : ""}<span class="tutte"> · <a href="#" id="tutte" style="color:var(--accent)">tutte le linee</a></span></div></div></div>
     <div class="bar">
       <div class="seg" role="group" aria-label="Calendario">${svcs.map(s => {
@@ -1648,7 +1656,7 @@ function renderLine() {
       }).join("")}</div>
       <label class="mob-cal solo-mob">Orario ${validi.length > 1 ? `<u>${esc(sv.label)}</u> ▾<select id="mobCal" aria-label="Calendario">${validi.map(s =>
         `<option value="${esc(s)}" ${s === state.svc ? "selected" : ""}>${esc(SVC[s].label)}</option>`).join("")}</select>` : esc(sv.label)}</label>
-      <div class="seg" role="group" aria-label="Direzione">${tabs.map(x =>
+      <div class="seg ${nomi.dir}" role="group" aria-label="Direzione">${tabs.map(x =>
         `<button data-dir="${esc(x.dir)}" aria-pressed="${x.dir === t.dir}">${esc(x.titolo)}</button>`).join("")}</div>
       <label class="chk"><input type="checkbox" id="soloPrinc" ${state.onlyMain ? "checked" : ""}> Solo fermate principali</label>
     </div>
@@ -2178,6 +2186,16 @@ $("#mobAltro").addEventListener("click", () => {
   if (aperto) mapbox.scrollTop = mapbox.scrollHeight;  // i comandi aggiunti stanno in fondo alla pagina
   if (!aperto && veh.on && !veh.live && state.day === ymd(new Date())) $("#vehNow").click();
 });
+// il nome della linea e quello delle direzioni spesso coincidono: su cellulare se ne mostra uno solo
+function mobNomi(l, tabs) {
+  const parole = s => s.toLowerCase().match(/[\p{L}\d]{3,}/gu) || [];
+  const nome = parole(l.nome), una = tabs.length === 1;
+  const uguale = tabs.some(x => {
+    const d = parole(x.titolo);
+    return nome.length > 0 && nome.filter(w => d.includes(w)).length >= nome.length * 2 / 3 && (!una || d[0] === nome[0]);
+  });
+  return { testa: uguale && !una ? "nome-nei-tasti" : "", dir: una ? (uguale ? "gia-nel-nome" : "sola") : "" };
+}
 // quadro orario: all'apertura si parte dalla prossima corsa di oggi, poi si mantiene lo scorrimento
 const mobPrima = () => { const w = MOB.matches && document.querySelector(".tt-wrap"); return w ? [w.scrollLeft, w.scrollTop] : [0, 0]; };
 function mobQuadro(t, [sx, sy]) {
