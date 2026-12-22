@@ -727,6 +727,7 @@ header.top h1 { font: 700 2.1rem/1 var(--f-display); letter-spacing: .01em; marg
 header.top h1 a { color: inherit; text-decoration: none; }
 header.top h1 a:hover, header.top h1 a:focus-visible { color: var(--accent); }
 header.top h1 small { display: block; font: 500 1rem/1.2 var(--f-body); text-transform: none; color: var(--muted); letter-spacing: 0; margin-top: 4px; }
+header.top h1 small i { font-style: normal; }
 .controls { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
 .controls label { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); display: flex; gap: 8px; align-items: center; }
 .controls input[type=date] { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 5px 8px; text-transform: none; letter-spacing: 0; color: var(--ink); }
@@ -926,15 +927,25 @@ details.zone .dd small { color: var(--muted); margin-left: auto; font-variant-nu
   /* testata compatta: titolo e logo su una riga, giorno su quella sotto */
   header.top { grid-area: 1 / 1; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; border-bottom-width: 2px;
     padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left)); }
-  header.top h1 { grid-area: 1 / 1; font-size: 1.45rem; }
-  header.top h1 small { font-size: .78rem; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  header.top .logo { grid-area: 1 / 2; }
-  header.top .logo img { height: 34px; }
+  header.top h1 { grid-area: 1 / 1; font-size: 1.15rem; }
+  header.top h1 b { font-size: 2.1rem; line-height: .95; white-space: nowrap; } /* «UdR 11» in evidenza */
+  header.top h1 small { font-size: .8rem; line-height: 1.25; margin-top: 3px; }
+  header.top h1 small span { display: block; } /* gestore e validità su due righe */
+  header.top h1 small i { display: none; }
+  /* riquadro bianco: il logo si stacca dal nome del gestore */
+  header.top .logo { grid-area: 1 / 2; align-self: start; background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 7px 10px; box-shadow: 0 1px 4px rgba(0,0,0,.14); }
+  header.top .logo img { height: 42px; }
   header.top .controls { grid-area: 2 / 1 / 3 / 3; justify-self: stretch; flex-direction: row-reverse; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 8px; }
   header.top .controls .riga { flex-wrap: nowrap; gap: 8px; min-width: 0; }
-  .controls label { font-size: 0; gap: 0; }
-  .controls input[type=date] { font-size: 16px; height: 38px; }
-  .daytag { font-size: .88rem; padding: 4px 8px; line-height: 1.1; }
+  /* giorno: un solo comando, il nome del giorno; il campo data gli sta sopra, trasparente */
+  header.top .controls .riga { position: relative; border-radius: var(--radius); }
+  header.top .controls .riga:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .controls label { position: absolute; inset: 0; font-size: 0; }
+  .controls input[type=date] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+  .controls input[type=date]::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .daytag { display: inline-block; padding: 9px 0; background: none; color: var(--accent); font: 700 1rem/1.15 var(--f-body); text-transform: none; letter-spacing: 0; }
+  .daytag::first-letter { text-transform: uppercase; }
+  header.top .controls .riga::after { content: "▾"; color: var(--accent); }
   .ia { flex: none; max-width: 4.5em; line-height: 1.15; text-align: right; }
 
   /* le tre viste */
@@ -944,6 +955,8 @@ details.zone .dd small { color: var(--muted); margin-left: auto; font-variant-nu
   /* Linee */
   aside.index { display: block; overflow-y: auto; padding: 10px calc(12px + env(safe-area-inset-right)) 16px calc(12px + env(safe-area-inset-left)); }
   .mob-azioni { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  /* i tasti veri sono sempre nel colore del sito e in grassetto; le indicazioni sono testo semplice */
+  .btn { border-color: var(--accent); color: var(--accent); font-weight: 700; }
   .mob-azioni .calcola, .mob-azioni .btn { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 8px; font-weight: 700; line-height: 1.15; }
   .cerca-riga { position: sticky; top: -10px; z-index: 3; background: var(--bg); padding: 10px 0 8px; }
   .search { font-size: 16px; min-height: 44px; }
@@ -956,32 +969,40 @@ details.zone .dd small { color: var(--muted); margin-left: auto; font-variant-nu
   .linkbtn { padding: 6px 0; }
 
   /* Mappa */
-  .mapbox { gap: 0; }
-  #map { flex: 1 1 0; height: auto; min-height: 0; border: 0; border-radius: 0; }
+  /* la mappa sta in un riquadro: col dito sui margini o sui comandi scorre la pagina, sul riquadro si sposta la mappa */
+  .mapbox { gap: 0; overflow-y: auto; }
+  .mapbox > * { flex: none; }
+  #map { flex: 1 0 260px; height: auto; border: 2px solid var(--accent); margin: 12px calc(24px + env(safe-area-inset-right)) 4px calc(24px + env(safe-area-inset-left)); }
   .leaflet-control-attribution { font-size: .68rem; }
   .leaflet-popup-content { max-width: calc(100vw - 76px); font-size: .92rem; }
   .pop { max-height: 38vh; max-height: 38dvh; overflow-y: auto; }
   .pop .dep, .pop .arr .dep { max-height: none; overflow: visible; }
   .pop-aperto .leaflet-top { display: none; } /* i comandi coprirebbero il riquadro della fermata */
   .near button { padding: 9px 0; }
-  .maptools { gap: 8px; border-top: 1px solid var(--rule); padding: 8px calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left)); }
+  .maptools { gap: 8px; padding: 8px calc(24px + env(safe-area-inset-right)) 12px calc(24px + env(safe-area-inset-left)); }
   .maptools .btn { min-height: 40px; }
   .maptools .chk { min-height: 40px; line-height: 1.15; }
-  /* una riga di pulsanti; il filtro compare con Zone, i comandi dell'ora solo con i bus accesi */
+  /* tre tasti; zone, filtro e ora della simulazione stanno sotto «Altro» */
+  .maptools { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .maptools .grp, .vehbar { display: contents; }
-  .maptools .zone, #vicino, #vehOn { flex: 1 1 auto; }
-  .maptools .zone > .btn, #vicino, #vehOn { justify-content: center; }
-  .maptools .grp > .chk { display: none; order: 1; flex-basis: 100%; }
-  .maptools .zone[open] ~ .chk, .maptools .grp > .chk:has(:checked) { display: inline-flex; }
-  .vehbar > * { order: 2; }
-  .vehbar > #vehOn { order: 0; }
-  #vehOn[aria-pressed="false"] ~ * { display: none; }
-  .vehbar > .cnt, #mstatus { order: 3; flex-basis: 100%; }
+  #vicino, #vehOn, #mobAltro { grid-column: span 2; justify-content: center; min-height: 44px; padding-inline: 4px; white-space: normal; line-height: 1.1; }
   #schermo, #stampa { display: none; }
-  #mstatus:empty, #vehCnt:empty { display: none; }
-  .vehbar input[type=range] { flex: 1 1 60px; min-width: 60px; height: 32px; }
-  .vehbar .cnt { font-size: .75rem; line-height: 1.25; }
-  .vehbar .btn { padding-inline: 8px; }
+  #mobAltro { order: 1; }
+  #mobAltro[aria-expanded="true"] { background: var(--hl-col); }
+  .maptools:has(#soloAttive:checked, #zoneCnt:not(:empty)) #mobAltro::after { content: "•"; }
+  .maptools .zone, .maptools .grp > .chk, .vehbar > * { display: none; order: 2; }
+  .vehbar > #vehOn { display: inline-flex; order: 0; }
+  .maptools.altro .zone { display: block; grid-column: span 2; }
+  .maptools .zone > .btn { width: 100%; justify-content: center; }
+  .maptools.altro .grp > .chk { display: inline-flex; grid-column: span 4; }
+  .maptools.altro #vehOn[aria-pressed="true"] ~ * { display: inline-flex; justify-content: center; order: 3; }
+  .vehbar input[type=range] { grid-column: span 2; width: 100%; min-width: 0; height: 32px; align-self: center; }
+  .vehbar > #vehNow { grid-column: span 2; }
+  .vehbar output { align-self: center; min-width: 0; }
+  .vehbar > #vehOn[aria-pressed="true"] ~ .cnt { display: block; }
+  .vehbar > .cnt, .maptools.altro #vehOn[aria-pressed="true"] ~ .cnt, #mstatus { order: 4; grid-column: 1 / -1; font-size: .75rem; line-height: 1.25; }
+  #mstatus:empty, .vehbar > #vehOn ~ #vehCnt:empty { display: none; }
+  .leaflet-control-zoom { display: none; } /* si ingrandisce con due dita */
   details.zone .dd { top: auto; bottom: calc(100% + 4px); max-height: 50vh; overflow-y: auto; max-width: calc(100vw - 24px); }
   details.zone .dd label { min-height: 38px; }
   details.zone .dd a { padding: 8px 4px; font-size: .9rem; }
@@ -989,7 +1010,11 @@ details.zone .dd small { color: var(--muted); margin-left: auto; font-variant-nu
   .mob-linea { display: flex; align-items: center; gap: 10px; padding: 6px calc(12px + env(safe-area-inset-right)) 6px calc(12px + env(safe-area-inset-left)); background: var(--surface); border-bottom: 1px solid var(--rule); }
   .mob-linea[hidden] { display: none; }
   .mob-linea .nm { flex: 1; min-width: 0; font-size: .88rem; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .mob-linea .btn { min-height: 40px; min-width: 40px; justify-content: center; }
+  .mob-linea button { all: unset; box-sizing: border-box; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+  .mob-linea button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .mob-linea [data-apri] { flex: 1; min-width: 0; gap: 10px; }
+  .mob-linea b { color: var(--accent); white-space: nowrap; }
+  .mob-linea [data-chiudi] { min-width: 40px; justify-content: center; color: var(--muted); font-size: 1.1rem; }
 
   /* Orari: prima il quadro, poi percorsi e note */
   #pannello { display: flex; flex-direction: column; overflow-y: auto; border: 0; border-radius: 0; padding: 10px calc(12px + env(safe-area-inset-right)) 16px calc(12px + env(safe-area-inset-left)); }
@@ -997,18 +1022,30 @@ details.zone .dd small { color: var(--muted); margin-left: auto; font-variant-nu
   .panel h2 { font-size: 1.25rem; }
   .lhead { flex-wrap: nowrap; gap: 10px; }
   .lhead > div { min-width: 0; }
+  /* il nome della linea si legge una volta sola: o accanto al codice o nelle direzioni (v. mobNomi) */
+  .lhead h2 { font: 600 1rem/1.25 var(--f-body); text-transform: none; letter-spacing: 0; }
+  .lhead.nome-nei-tasti h2, .seg.gia-nel-nome { display: none !important; }
+  .bar:has(.gia-nel-nome) .mob-cal { margin-bottom: 8px; }
   .lhead .badge { height: 36px; min-width: 48px; font-size: 1.3rem; }
   .lhead .sub { font-size: .8rem; }
-  .bar { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 8px; margin: 10px 0 8px; }
-  .seg { display: flex; }
-  .seg button { min-height: 42px; }
-  .seg[aria-label="Calendario"] { position: relative; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .seg[aria-label="Calendario"]::-webkit-scrollbar { display: none; }
-  .seg[aria-label="Calendario"] button { flex: 1 0 auto; justify-content: center; white-space: nowrap; }
-  .seg[aria-label="Direzione"] { flex-wrap: nowrap; }
-  .seg[aria-label="Direzione"] button { flex: 1 1 0; min-width: 0; justify-content: center; text-align: center; line-height: 1.15; overflow-wrap: anywhere; font-size: .84rem; padding: 6px 8px; }
-  .bar .chk { min-height: 32px; }
-  .chk input { width: 20px; height: 20px; flex: none; }
+  .lhead .sub .tutte { display: none; } /* c'è la scheda Linee */
+  .bar { display: contents; }
+  .seg[aria-label="Calendario"] { display: none; }
+  /* calendario: lo decide il giorno, quindi è solo una indicazione; si sceglie se quel giorno ne valgono più di uno */
+  .mob-cal { position: relative; display: block; margin: 6px 0 0; font-size: .85rem; line-height: 1.3; color: var(--muted); }
+  .mob-cal select { position: absolute; inset: -8px 0; width: 100%; opacity: 0; font-size: 16px; }
+  .mob-cal u { text-underline-offset: 3px; text-decoration-style: dotted; }
+  .mob-cal:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .seg[aria-label="Direzione"] { display: flex; flex: none; flex-wrap: nowrap; margin: 10px 0 8px; border: 2px solid var(--accent); }
+  .seg[aria-label="Direzione"] button { flex: 1 1 0; min-width: 0; min-height: 46px; justify-content: center; text-align: center; line-height: 1.15; overflow-wrap: anywhere; font-size: .88rem; font-weight: 700; padding: 6px 8px; color: var(--accent); border-right-color: var(--accent); }
+  .seg[aria-label="Direzione"] button[aria-pressed="true"] { color: var(--accent-ink); }
+  .seg[aria-label="Direzione"] .tit:has(+ .via) { display: none; } /* titoli uguali: si legge in cosa le direzioni sono diverse */
+  /* una direzione sola: non c'è niente da scegliere, quindi è testo */
+  .seg[aria-label="Direzione"].sola { border: 0; margin: 4px 0 8px; }
+  .seg[aria-label="Direzione"].sola button { display: block; min-height: 0; padding: 0; background: none; color: var(--muted); font-size: .85rem; font-weight: 400; line-height: 1.3; text-align: left; pointer-events: none; }
+  .seg[aria-label="Direzione"].sola button::before { content: "Direzione: "; }
+  .bar .chk { order: 1; min-height: 40px; margin-top: 6px; color: var(--ink); }
+  .chk input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
   #pannello > .perc, #pannello > .note { order: 1; margin: 14px 0 0; }
   #pannello > .note.perc-filtro, #pannello > .note.tt-da { order: 0; margin: 0 0 8px; }
   #pannello > h2 + .note { order: 0; margin: 6px 0 10px; }
@@ -1034,18 +1071,24 @@ details.zone .dd small { color: var(--muted); margin-left: auto; font-variant-nu
   #privacy { max-height: 86dvh; }
   #privacy .privacy-chiudi button { min-width: 44px; min-height: 44px; background: var(--surface); }
 }
+/* sfondo della vista mobile (col tema scuro restano i colori scuri) */
+@media screen and (max-width: 760px) and (prefers-color-scheme: light), screen and (max-height: 500px) and (pointer: coarse) and (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) { --bg: #d9f1f4; --rule: #b6d8dc; } /* il colore di questa UdR (#3d6f74) molto schiarito */
+}
 /* telefono in orizzontale: testata su una riga sola */
 @media screen and (max-height: 500px) and (pointer: coarse) {
   header.top { grid-template-columns: minmax(0, 1fr) auto auto; padding-block: 4px; }
-  header.top h1 { font-size: 1.2rem; }
+  header.top h1 { font-size: 1rem; }
+  header.top h1 b { font-size: 1.5rem; }
   header.top h1 small, header.top .logo, .ia { display: none; }
   header.top .controls { grid-area: 1 / 2 / 2 / 4; }
   .mob-nav button { min-height: 40px; flex-direction: row; gap: 8px; }
   .tt-wrap { max-height: calc(100dvh - 110px); }
   .mob-linea { padding-block: 2px; }
-  .mob-linea .btn, .maptools .btn { min-height: 34px; padding-block: 2px; }
-  .maptools { padding-block: 4px; }
-  .vehbar > .cnt { display: none; }
+  .mob-linea button, .maptools .btn { min-height: 36px; padding-block: 2px; }
+  .maptools { padding-block: 4px 8px; }
+  #map { flex-basis: 220px; margin-inline: calc(48px + env(safe-area-inset-left)) calc(48px + env(safe-area-inset-right)); margin-top: 8px; }
+  .vehbar > #vehOn[aria-pressed="true"] ~ .cnt { display: none; }
   table.tt th.stop { min-width: 26vw; max-width: 26vw; }
 }
 </style>
@@ -1085,6 +1128,7 @@ details.zone .dd small { color: var(--muted); margin-left: auto; font-variant-nu
         </div>
         <div class="grp">
           <button class="btn" id="vicino" type="button" title="Mostra la tua posizione e le fermate più vicine">◎ Vicino a me</button>
+          <button class="btn solo-mob" id="mobAltro" type="button" aria-expanded="false">Altro</button>
           <button class="btn" id="schermo" type="button" aria-pressed="false" title="Mappa a schermo intero">⛶ Schermo intero</button>
           <button class="btn" id="stampa" type="button" title="Stampa mappa e orario">⎙ Stampa</button>
           <span id="mstatus" role="status"></span>
@@ -1567,6 +1611,7 @@ function renderLine() {
   const tabs = l.tab.filter(t => t.svc === state.svc);
   const t = tabs.find(x => x.dir === state.dir) || tabs[0];
   const sv = SVC[state.svc];
+  const validi = svcs.filter(s => activeOn(s, state.day));  // su cellulare si scelgono solo questi
   const esclusi = sv.esclusi.length ? ` Non si effettua: ${sv.esclusi.map(itDate).join(", ")}.` : "";
   // prossima fermata di ogni corsa in viaggio (tempo reale): la riga si vede anche fra le sole fermate principali
   const nextRow = t.corse.map(rtNextRow), nextRows = new Set(nextRow.filter(i => i != null));
@@ -1601,17 +1646,19 @@ function renderLine() {
       }).join("") + `</tr>`;
   }).join("");
 
-  const primaScorri = mobPrima();
+  const primaScorri = mobPrima(), nomi = mobNomi(l, tabs);
   $("#pannello").innerHTML = `
-    <div class="lhead">${badge(l)}<div><h2>${esc(l.nome)}</h2>
-      <div class="sub">${esc(l.area)}${(l.comuni || []).length > 1 || (l.comuni || [])[0] !== l.area ? ` · comuni: ${esc((l.comuni || []).join(", "))}` : ""}${l.km != null ? ` · percorso fino a ${l.km.toLocaleString("it-IT")} km` : ""} · <a href="#" id="tutte" style="color:var(--accent)">tutte le linee</a></div></div></div>
+    <div class="lhead ${nomi.testa}">${badge(l)}<div><h2>${esc(l.nome)}</h2>
+      <div class="sub">${esc(l.area)}${(l.comuni || []).length > 1 || (l.comuni || [])[0] !== l.area ? ` · comuni: ${esc((l.comuni || []).join(", "))}` : ""}${l.km != null ? ` · percorso fino a ${l.km.toLocaleString("it-IT")} km` : ""}<span class="tutte"> · <a href="#" id="tutte" style="color:var(--accent)">tutte le linee</a></span></div></div></div>
     <div class="bar">
       <div class="seg" role="group" aria-label="Calendario">${svcs.map(s => {
         const on = activeOn(s, state.day);
         return `<button data-svc="${esc(s)}" aria-pressed="${s === state.svc}" title="${on ? "Attivo" : "Non attivo"} il giorno scelto"><span class="dot ${on ? "" : "no"}"></span>${esc(SVC[s].label)}</button>`;
       }).join("")}</div>
-      <div class="seg" role="group" aria-label="Direzione">${tabs.map(x =>
-        `<button data-dir="${esc(x.dir)}" aria-pressed="${x.dir === t.dir}">${esc(x.titolo)}</button>`).join("")}</div>
+      <label class="mob-cal solo-mob">Orario ${validi.length > 1 ? `<u>${esc(sv.label)}</u> ▾<select id="mobCal" aria-label="Calendario">${validi.map(s =>
+        `<option value="${esc(s)}" ${s === state.svc ? "selected" : ""}>${esc(SVC[s].label)}</option>`).join("")}</select>` : esc(sv.label)}</label>
+      <div class="seg ${nomi.dir}" role="group" aria-label="Direzione">${tabs.map(x =>
+        `<button data-dir="${esc(x.dir)}" aria-pressed="${x.dir === t.dir}"><span class="tit">${esc(x.titolo)}</span>${nomi.via ? `<span class="via solo-mob">${esc(nomi.via(x))}</span>` : ""}</button>`).join("")}</div>
       <label class="chk"><input type="checkbox" id="soloPrinc" ${state.onlyMain ? "checked" : ""}> Solo fermate principali</label>
     </div>
     <div class="perc" id="perc">${[...new Set(PV.map(v => v.dir))].map(d => {
@@ -1643,6 +1690,7 @@ function renderLine() {
   const tf = p.querySelector("#tutteFermate");
   if (tf) tf.addEventListener("click", e => { e.preventDefault(); state.variant = null; routeHover = null; renderLine(); });
   p.querySelectorAll("[data-svc]").forEach(b => b.addEventListener("click", () => { state.svc = b.dataset.svc; state.trip = null; renderLine(); drawTrip(); }));
+  p.querySelector("#mobCal")?.addEventListener("change", e => p.querySelector(`[data-svc="${CSS.escape(e.target.value)}"]`).click());
   p.querySelectorAll("[data-dir]").forEach(b => b.addEventListener("click", () => { state.dir = b.dataset.dir; state.trip = null; state.variant = null; renderLine(); drawTrip(); }));
   p.querySelectorAll("[data-var]").forEach(b => {
     const v = pv[b.dataset.var];
@@ -2109,10 +2157,11 @@ const mob = { vista: "linee", quadro: "", corsa: null };
 function vista(v) {
   mob.vista = document.body.dataset.vista = v;
   document.querySelectorAll("#mobNav [data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
-  if (v === "orari") mobCalendario();
+  if (v === "mappa") mapbox.scrollTop = 0;
 }
 vista("linee");
 $("#mobNav").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) vista(b.dataset.v); });
+$("#vicino").addEventListener("click", () => { if (MOB.matches) mapbox.scrollTop = 0; });
 $("#mobVicino").addEventListener("click", () => { vista("mappa"); $("#vicino").click(); });
 $("#mobLinea").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -2122,8 +2171,8 @@ $("#mobLinea").addEventListener("click", e => {
 function mobLinea() {
   const l = state.line && byId[state.line], el = $("#mobLinea");
   el.hidden = !l;
-  if (l) el.innerHTML = `${badge(l)}<span class="nm">${esc(l.nome)}</span><button type="button" class="btn" data-apri="1">Orari</button>` +
-    `<button type="button" class="btn" aria-label="Torna a tutte le linee" title="Tutte le linee">✕</button>`;
+  if (l) el.innerHTML = `<button type="button" data-apri="1">${badge(l)}<span class="nm">${esc(l.nome)}</span><b>Orari ›</b></button>` +
+    `<button type="button" data-chiudi="1" aria-label="Torna a tutte le linee" title="Tutte le linee">✕</button>`;
   if (MOB.matches) map.invalidateSize({ animate: false });
 }
 // scelta una linea dall'elenco si aprono gli orari, scelta dalla mappa si resta sulla mappa; tolta la linea si torna all'elenco
@@ -2131,16 +2180,46 @@ function mobDopo() {
   if (state.line && mob.vista === "linee") vista("orari");
   else if (!state.line && mob.vista === "orari") vista("linee");
 }
-// calendario scelto sempre visibile nella striscia che scorre
-function mobCalendario() {
-  const b = MOB.matches && document.querySelector('.seg[aria-label="Calendario"] [aria-pressed="true"]');
-  if (b) b.parentElement.scrollLeft = b.offsetLeft - (b.parentElement.clientWidth - b.offsetWidth) / 2;
+// zone, filtro e ora della simulazione; chiudendo si torna alla posizione attuale dei bus
+$("#mobAltro").addEventListener("click", () => {
+  const aperto = $(".maptools").classList.toggle("altro");
+  $("#mobAltro").setAttribute("aria-expanded", aperto);
+  if (aperto) mapbox.scrollTop = mapbox.scrollHeight;  // i comandi aggiunti stanno in fondo alla pagina
+  if (!aperto && veh.on && !veh.live && state.day === ymd(new Date())) $("#vehNow").click();
+});
+// direzioni con lo stesso titolo (es. le circolari nei due sensi): i capolinea se sono diversi, altrimenti la prima fermata diversa
+function mobVia(tabs) {
+  if (tabs.length !== 2 || tabs[0].titolo !== tabs[1].titolo) return null;
+  const giri = tabs.map(t => {
+    const n = {}; t.corse.forEach(c => n[c.shape] = (n[c.shape] || 0) + 1);
+    const c = t.corse.reduce((a, b) => n[b.shape] > n[a.shape] ? b : a);  // una corsa del percorso più frequente
+    const serv = t.fermate.map((f, i) => ({ nome: STOPS[f][1], princ: t.princ[i], ok: c.o[i] != null })).filter(x => x.ok);
+    return { da: serv[0].nome, a: serv[serv.length - 1].nome, princ: serv.filter(x => x.princ).map(x => x.nome), tutte: serv.map(x => x.nome) };
+  });
+  const [g, h] = giri;
+  if (g.da !== h.da || g.a !== h.a) return x => { const q = giri[tabs.indexOf(x)]; return `da ${q.da} a ${q.a}`; };
+  for (const k of ["princ", "tutte"]) {
+    const i = g[k].findIndex((n, j) => h[k][j] && h[k][j] !== n);
+    if (i > 0) return x => `passa prima da ${giri[tabs.indexOf(x)][k][i]}`;
+  }
+  return null;
+}
+// il nome della linea e quello delle direzioni spesso coincidono: su cellulare se ne mostra uno solo
+function mobNomi(l, tabs) {
+  const parole = s => s.toLowerCase().match(/[\p{L}\d]{3,}/gu) || [];
+  const nome = parole(l.nome), una = tabs.length === 1;
+  const via = mobVia(tabs);
+  if (via) return { testa: "", dir: "", via };
+  const uguale = tabs.some(x => {
+    const d = parole(x.titolo);
+    return nome.length > 0 && nome.filter(w => d.includes(w)).length >= nome.length * 2 / 3 && (!una || d[0] === nome[0]);
+  });
+  return { testa: uguale && !una ? "nome-nei-tasti" : "", dir: una ? (uguale ? "gia-nel-nome" : "sola") : "" };
 }
 // quadro orario: all'apertura si parte dalla prossima corsa di oggi, poi si mantiene lo scorrimento
 const mobPrima = () => { const w = MOB.matches && document.querySelector(".tt-wrap"); return w ? [w.scrollLeft, w.scrollTop] : [0, 0]; };
 function mobQuadro(t, [sx, sy]) {
   if (!MOB.matches) return;
-  mobCalendario();
   const w = document.querySelector(".tt-wrap"), th = k => w.querySelector(`th[data-k="${k}"]`);
   // distanza fra il bordo della colonna fissa delle fermate e la colonna di una corsa
   const dista = k => th(k).getBoundingClientRect().left - w.querySelector("th.stop").getBoundingClientRect().right;
@@ -2261,7 +2340,8 @@ $("#giorno").addEventListener("change", e => {
 
 /* ---------- avvio ---------- */
 (function init() {
-  $("#sottotitolo").textContent = `${D.agenzia.nome} · orario dal ${itDate(D.feed.dal)} al ${itDate(D.feed.al)}`;
+  $("#home").innerHTML = esc($("#home").textContent).replace(/UdR \d+$/, "<b>$&</b>");
+  $("#sottotitolo").innerHTML = `<span>${esc(D.agenzia.nome)}</span><i> · </i><span>orario dal ${itDate(D.feed.dal)} al ${itDate(D.feed.al)}</span>`;
   const periodo = ORARI.length > 1 ? ` Per il giorno scelto vale l'orario in vigore dal ${itDate(D.periodo.dal)} al ${itDate(D.periodo.al)}:` : "";
   $("#piede").innerHTML = `Orario valido dal ${itDate(D.feed.dal)} al ${itDate(D.feed.al)}.${periodo} ${LINEE.length} linee, ` +
     `${LINEE.reduce((n, l) => n + l.tab.reduce((m, t) => m + t.corse.length, 0), 0)} corse, ${stopUse.filter(u => u.length).length} fermate servite. ` +
