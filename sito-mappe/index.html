@@ -927,7 +927,8 @@ details.zone .dd small { color: var(--muted); margin-left: auto; font-variant-nu
   /* testata compatta: titolo e logo su una riga, giorno su quella sotto */
   header.top { grid-area: 1 / 1; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; border-bottom-width: 2px;
     padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left)); }
-  header.top h1 { grid-area: 1 / 1; font-size: 1.45rem; }
+  header.top h1 { grid-area: 1 / 1; font-size: 1.15rem; }
+  header.top h1 b { font-size: 2.1rem; line-height: .95; white-space: nowrap; } /* «UdR 11» in evidenza */
   header.top h1 small { font-size: .8rem; line-height: 1.25; margin-top: 3px; }
   header.top h1 small span { display: block; } /* gestore e validità su due righe */
   header.top h1 small i { display: none; }
@@ -1061,12 +1062,19 @@ details.zone .dd small { color: var(--muted); margin-left: auto; font-variant-nu
 }
 /* sfondo della vista mobile (col tema scuro restano i colori scuri) */
 @media screen and (max-width: 760px) and (prefers-color-scheme: light), screen and (max-height: 500px) and (pointer: coarse) and (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) { --bg: #dcecf9; --rule: #c3d8e8; }
+  :root:not([data-theme="dark"]) { --bg: #c5e3fa; --rule: #b3d0e6; }
+  /* testata nell'azzurro del logo, con le scritte bianche */
+  :root:not([data-theme="dark"]) header.top { background: #0b74bd; color: #fff; border-bottom-color: #084f82; }
+  :root:not([data-theme="dark"]) header.top :is(small, .ia, .daytag) { color: #fff; }
+  :root:not([data-theme="dark"]) header.top .riga::after { color: #fff; }
+  :root:not([data-theme="dark"]) header.top h1 a:is(:hover, :focus-visible) { color: #fff; }
+  :root:not([data-theme="dark"]) header.top .riga:focus-within { outline-color: #fff; }
 }
 /* telefono in orizzontale: testata su una riga sola */
 @media screen and (max-height: 500px) and (pointer: coarse) {
   header.top { grid-template-columns: minmax(0, 1fr) auto auto; padding-block: 4px; }
-  header.top h1 { font-size: 1.2rem; }
+  header.top h1 { font-size: 1rem; }
+  header.top h1 b { font-size: 1.5rem; }
   header.top h1 small, header.top .logo, .ia { display: none; }
   header.top .controls { grid-area: 1 / 2 / 2 / 4; }
   .mob-nav button { min-height: 40px; flex-direction: row; gap: 8px; }
@@ -2294,6 +2302,7 @@ $("#giorno").addEventListener("change", e => {
 
 /* ---------- avvio ---------- */
 (function init() {
+  $("#home").innerHTML = esc($("#home").textContent).replace(/UdR \d+$/, "<b>$&</b>");
   $("#sottotitolo").innerHTML = `<span>${esc(D.agenzia.nome)}</span><i> · </i><span>orario dal ${itDate(D.feed.dal)} al ${itDate(D.feed.al)}</span>`;
   const periodo = ORARI.length > 1 ? ` Per il giorno scelto vale l'orario in vigore dal ${itDate(D.periodo.dal)} al ${itDate(D.periodo.al)}:` : "";
   $("#piede").innerHTML = `Orario valido dal ${itDate(D.feed.dal)} al ${itDate(D.feed.al)}.${periodo} ${LINEE.length} linee, ` +
