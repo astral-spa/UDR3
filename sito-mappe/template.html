@@ -1062,18 +1062,7 @@ details.zone .dd small { color: var(--muted); margin-left: auto; font-variant-nu
 }
 /* sfondo della vista mobile (col tema scuro restano i colori scuri) */
 @media screen and (max-width: 760px) and (prefers-color-scheme: light), screen and (max-height: 500px) and (pointer: coarse) and (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) { --bg: #55b0ee; --rule: #b3d0e6; }
-  /* testi e tasti appoggiati direttamente sul celeste */
-  :root:not([data-theme="dark"]) :is(aside.index footer, .maptools .cnt, #mstatus) { color: #0b2233; }
-  :root:not([data-theme="dark"]) aside.index footer { border-top-color: #0b2233; }
-  :root:not([data-theme="dark"]) aside.index footer :is(a, .linkbtn) { color: #0b2233; font-weight: 700; }
-  :root:not([data-theme="dark"]) :is(.mob-azioni, .maptools) :is(.btn, .calcola) { box-shadow: 0 1px 3px rgba(0,40,70,.3); }
-  /* testata nell'azzurro del logo, con le scritte bianche */
-  :root:not([data-theme="dark"]) header.top { background: #0b74bd; color: #fff; border-bottom-color: #084f82; }
-  :root:not([data-theme="dark"]) header.top :is(small, .ia, .daytag) { color: #fff; }
-  :root:not([data-theme="dark"]) header.top .riga::after { color: #fff; }
-  :root:not([data-theme="dark"]) header.top h1 a:is(:hover, :focus-visible) { color: #fff; }
-  :root:not([data-theme="dark"]) header.top .riga:focus-within { outline-color: #fff; }
+  :root:not([data-theme="dark"]) { --bg: #dcecf9; --rule: #c3d8e8; }
 }
 /* telefono in orizzontale: testata su una riga sola */
 @media screen and (max-height: 500px) and (pointer: coarse) {
