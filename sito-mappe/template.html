@@ -1687,7 +1687,7 @@ function renderLine() {
           ${v.diff ? `<small>${esc(cap(v.diff))}</small>` : ""}<small>${v.princ ? (v.multi ? "percorso principale · " : "") : "variante · "}${v.n} ${v.n === 1 ? "corsa" : "corse"} in totale${nd ? `, ${nd} nel giorno` : ", nessuna nel giorno"}${v.km != null ? ` · ${v.km.toLocaleString("it-IT")} km` : ""}</small></span></button></li>`;
       }).join("")}</ul></div>`;
     }).join("")}</div>
-    <p class="note">${t.corse.length} corse · ${sv.scol ? "periodo scolastico, " : ""}valido dal ${itDate(sv.dal)} al ${itDate(sv.al)}.${esclusi}
+    <p class="note">${t.corse.length} corse · ${sv.scol ? "periodo scolastico, " : ""}${sv.solo ? `valido solo il ${sv.date.map(itDate).join(" e il ")}` : `valido dal ${itDate(sv.dal)} al ${itDate(sv.al)}`}.${esclusi}
       ${activeOn(state.svc, state.day) ? "" : ` <b>Questo calendario non è attivo ${esc(itLong(state.day))}.</b>`}
       Sulla mappa la direzione scelta è a tratto pieno con le frecce del senso di marcia (P = partenza, A = arrivo), l'altra è tratteggiata.
       ${showLett ? "La lettera sotto il numero della corsa indica il percorso seguito. " : ""}Clicca un percorso per evidenziarlo<span class="solo-pc"> e vedere solo le sue fermate</span>, il numero di una corsa per vederla sulla mappa o metterla fra i preferiti (★), o il nome di una fermata per le sue partenze.
@@ -2377,7 +2377,7 @@ $("#giorno").addEventListener("change", e => {
   $("#sottotitolo").innerHTML = `<span>${esc(D.agenzia.nome)}</span><i> · </i><span>orario dal ${itDate(D.feed.dal)} al ${itDate(D.feed.al)}</span>`;
   const periodo = ORARI.length > 1 ? ` Per il giorno scelto vale l'orario in vigore dal ${itDate(D.periodo.dal)} al ${itDate(D.periodo.al)}:` : "";
   $("#piede").innerHTML = `Orario valido dal ${itDate(D.feed.dal)} al ${itDate(D.feed.al)}.${periodo} ${LINEE.length} linee, ` +
-    `${LINEE.reduce((n, l) => n + l.tab.reduce((m, t) => m + t.corse.length, 0), 0)} corse, ${stopUse.filter(u => u.length).length} fermate servite. ` +
+    `${LINEE.reduce((n, l) => n + new Set(l.tab.flatMap(t => t.corse.map(c => c.id))).size, 0)} corse, ${stopUse.filter(u => u.length).length} fermate servite. ` +
     `Informazioni: ${esc(D.agenzia.nome)}${D.agenzia.tel ? `, telefono <span style="user-select:all">${esc(D.agenzia.tel)}</span>` : ""}` +
     (D.agenzia.url ? `, <a href="${esc(D.agenzia.url)}" target="_blank" rel="noopener">${esc(D.agenzia.url.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</a>` : "") +
     `. Mappe © Esri e fornitori. <button type="button" class="linkbtn" id="apriPrivacy">Privacy e cookie</button>`;
