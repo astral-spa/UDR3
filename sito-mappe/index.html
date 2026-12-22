@@ -1046,7 +1046,15 @@ details.zone .dd small { color: var(--muted); margin-left: auto; font-variant-nu
   .seg[aria-label="Direzione"].sola button::before { content: "Direzione: "; }
   .bar .chk { order: 1; min-height: 40px; margin-top: 6px; color: var(--ink); }
   .chk input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
-  #pannello > .perc, #pannello > .note { order: 1; margin: 14px 0 0; }
+  #pannello > .note { order: 1; margin: 14px 0 0; }
+  /* percorsi: subito sotto i tasti, solo quelli della direzione scelta; toccando di nuovo il tasto si chiudono */
+  #pannello > .perc { margin: 0 0 10px; }
+  .perc .other, .perc h4, .perc.chiuso { display: none; }
+  .perc:not(.tutti) li:nth-child(n+4) { display: none; }
+  .perc .altri { min-height: 40px; display: flex; align-items: center; justify-content: center; margin-top: 4px; color: var(--accent); font-weight: 700; text-align: center; }
+  .perc.tutti .altri { display: none; }
+  .seg[aria-label="Direzione"]:not(.sola) button[aria-pressed="true"]::after { content: "▴"; margin-left: 6px; }
+  .bar:has(+ .perc.chiuso) .seg[aria-label="Direzione"] button[aria-pressed="true"]::after { content: "▾"; }
   #pannello > .note.perc-filtro, #pannello > .note.tt-da { order: 0; margin: 0 0 8px; }
   #pannello > h2 + .note { order: 0; margin: 6px 0 10px; }
   .perc button { min-height: 44px; }
@@ -1661,7 +1669,7 @@ function renderLine() {
         `<button data-dir="${esc(x.dir)}" aria-pressed="${x.dir === t.dir}"><span class="tit">${esc(x.titolo)}</span>${nomi.via ? `<span class="via solo-mob">${esc(nomi.via(x))}</span>` : ""}</button>`).join("")}</div>
       <label class="chk"><input type="checkbox" id="soloPrinc" ${state.onlyMain ? "checked" : ""}> Solo fermate principali</label>
     </div>
-    <div class="perc" id="perc">${[...new Set(PV.map(v => v.dir))].map(d => {
+    <div class="perc ${mobPerc(PV.filter(v => v.dir === t.dir), t)}" id="perc">${[...new Set(PV.map(v => v.dir))].map(d => {
       const vs = PV.filter(v => v.dir === d);
       return `<div class="${d === t.dir ? "" : "other"}"><h4>${d === t.dir ? "▶ " : ""}${esc(vs[0].titolo)}</h4><ul>${vs.map(v => {
         const nd = corseNelGiorno(l, v);
@@ -1669,7 +1677,7 @@ function renderLine() {
           ${vlett(v, l.col)}<svg width="34" height="10" aria-hidden="true"><line x1="1" y1="5" x2="33" y2="5" stroke="${l.col}" stroke-width="4" ${d === t.dir ? "" : 'stroke-dasharray="5 4"'}/></svg>
           <span>da <b>${esc(STOPS[v.da][1])}</b> a <b>${esc(STOPS[v.a][1])}</b>
           ${v.diff ? `<small>${esc(cap(v.diff))}</small>` : ""}<small>${v.princ ? (v.multi ? "percorso principale · " : "") : "variante · "}${v.n} ${v.n === 1 ? "corsa" : "corse"} in totale${nd ? `, ${nd} nel giorno` : ", nessuna nel giorno"}${v.km != null ? ` · ${v.km.toLocaleString("it-IT")} km` : ""}</small></span></button></li>`;
-      }).join("")}</ul></div>`;
+      }).join("")}</ul>${vs.length > 3 ? `<button type="button" class="altri solo-mob">${vs.length === 4 ? "Mostra un altro percorso" : `Mostra altri ${vs.length - 3} percorsi`}</button>` : ""}</div>`;
     }).join("")}</div>
     <p class="note">${t.corse.length} corse · ${sv.scol ? "periodo scolastico, " : ""}valido dal ${itDate(sv.dal)} al ${itDate(sv.al)}.${esclusi}
       ${activeOn(state.svc, state.day) ? "" : ` <b>Questo calendario non è attivo ${esc(itLong(state.day))}.</b>`}
@@ -1691,7 +1699,8 @@ function renderLine() {
   if (tf) tf.addEventListener("click", e => { e.preventDefault(); state.variant = null; routeHover = null; renderLine(); });
   p.querySelectorAll("[data-svc]").forEach(b => b.addEventListener("click", () => { state.svc = b.dataset.svc; state.trip = null; renderLine(); drawTrip(); }));
   p.querySelector("#mobCal")?.addEventListener("change", e => p.querySelector(`[data-svc="${CSS.escape(e.target.value)}"]`).click());
-  p.querySelectorAll("[data-dir]").forEach(b => b.addEventListener("click", () => { state.dir = b.dataset.dir; state.trip = null; state.variant = null; renderLine(); drawTrip(); }));
+  p.querySelectorAll("[data-dir]").forEach(b => b.addEventListener("click", () => { if (MOB.matches && b.dataset.dir === state.dir) return mobPercApri(); state.dir = b.dataset.dir; state.trip = null; state.variant = null; renderLine(); drawTrip(); }));
+  p.querySelectorAll(".altri").forEach(b => b.addEventListener("click", () => { mob.tutti = mobPercChiave(); $("#perc").classList.add("tutti"); }));
   p.querySelectorAll("[data-var]").forEach(b => {
     const v = pv[b.dataset.var];
     b.addEventListener("click", () => {
@@ -2187,6 +2196,16 @@ $("#mobAltro").addEventListener("click", () => {
   if (aperto) mapbox.scrollTop = mapbox.scrollHeight;  // i comandi aggiunti stanno in fondo alla pagina
   if (!aperto && veh.on && !veh.live && state.day === ymd(new Date())) $("#vehNow").click();
 });
+// percorsi sotto i tasti: aperti per la direzione appena scelta, i primi tre se sono tanti (tutti se quello scelto è più in basso)
+const mobPercChiave = () => state.line + "|" + state.dir;
+function mobPerc(vs, t) {
+  const k = state.line + "|" + t.dir;
+  return [mob.chiusi === k ? "chiuso" : "", mob.tutti === k || vs.findIndex(v => v.id === state.variant) > 2 ? "tutti" : ""].join(" ");
+}
+function mobPercApri() {
+  const chiuso = $("#perc").classList.toggle("chiuso");
+  mob.chiusi = chiuso ? mobPercChiave() : null;
+}
 // direzioni con lo stesso titolo (es. le circolari nei due sensi): i capolinea se sono diversi, altrimenti la prima fermata diversa
 function mobVia(tabs) {
   if (tabs.length !== 2 || tabs[0].titolo !== tabs[1].titolo) return null;
