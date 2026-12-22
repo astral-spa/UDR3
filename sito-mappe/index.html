@@ -972,14 +972,14 @@ details.zone .dd small { color: var(--muted); margin-left: auto; font-variant-nu
   /* la mappa sta in un riquadro: col dito sui margini o sui comandi scorre la pagina, sul riquadro si sposta la mappa */
   .mapbox { gap: 0; overflow-y: auto; }
   .mapbox > * { flex: none; }
-  #map { flex: 1 0 260px; height: auto; margin: 12px calc(16px + env(safe-area-inset-right)) 4px calc(16px + env(safe-area-inset-left)); }
+  #map { flex: 1 0 260px; height: auto; border: 2px solid var(--accent); margin: 12px calc(24px + env(safe-area-inset-right)) 4px calc(24px + env(safe-area-inset-left)); }
   .leaflet-control-attribution { font-size: .68rem; }
   .leaflet-popup-content { max-width: calc(100vw - 76px); font-size: .92rem; }
   .pop { max-height: 38vh; max-height: 38dvh; overflow-y: auto; }
   .pop .dep, .pop .arr .dep { max-height: none; overflow: visible; }
   .pop-aperto .leaflet-top { display: none; } /* i comandi coprirebbero il riquadro della fermata */
   .near button { padding: 9px 0; }
-  .maptools { gap: 8px; padding: 8px calc(16px + env(safe-area-inset-right)) 12px calc(16px + env(safe-area-inset-left)); }
+  .maptools { gap: 8px; padding: 8px calc(24px + env(safe-area-inset-right)) 12px calc(24px + env(safe-area-inset-left)); }
   .maptools .btn { min-height: 40px; }
   .maptools .chk { min-height: 40px; line-height: 1.15; }
   /* tre tasti; zone, filtro e ora della simulazione stanno sotto «Altro» */
